@@ -1,0 +1,22 @@
+.container {
+  display: flex;
+  height: 100vh;
+}
+
+.left {
+  background: #f5f6f8;
+  overflow: auto;
+}
+
+.right {
+  flex: 1;
+  background: white;
+}
+
+
+/* DIVIDER */
+.divider {
+  width: 5px;
+  cursor: col-resize;
+  background: #ddd;
+}

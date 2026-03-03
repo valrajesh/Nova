@@ -1,0 +1,28 @@
+<div class="sql-root">
+
+  <h2 class="title">Queries</h2>
+
+  <!-- Query Card -->
+  <div *ngFor="let query of sqlQueries; let queryNumber=index">
+  <div class="card">
+
+    <div class="card-header">Query {{queryNumber+1}}</div>
+
+    <pre class="sql-box">
+       {{query}}
+    </pre>
+
+  </div>
+  </div>
+  <!-- Result Card -->
+  <div class="card">
+
+    <div class="card-header">Result</div>
+
+    <div class="result-box">
+      [(2342464,)]
+    </div>
+
+  </div>
+
+</div>

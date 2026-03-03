@@ -1,0 +1,37 @@
+<div class="chat-container">
+
+  <div class="messages">
+
+    <div *ngFor="let m of messages"
+         [class.user]="m.type === 'user'"
+         [class.bot]="m.type === 'bot'"
+         class="bubble">
+
+      <div class="icon">
+        {{ m.type === 'user' ? '👤' : '🤖' }}
+      </div>
+
+      <div class="text">{{ m.content }}</div>
+
+    </div>
+
+  </div>
+
+  <div class="input-bar">
+    <div class="input-wrapper">
+      <input
+        type="text"
+        placeholder="Ask C.A.R.A. any question...🤔"
+        [(ngModel)]="input"
+        (keydown.enter)="input.trim() && send()"
+      />
+      <span
+        class="send-icon"
+        [class.disabled]="!input.trim()"
+        (click)="input.trim() && send()"
+      >
+      ➤
+    </span>
+    </div>
+  </div>
+</div>
