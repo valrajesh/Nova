@@ -14,7 +14,7 @@ cache:
 
 .node-tasks:
   image:
-    name: artifactory.colruyt.int/bps/node20:latest
+    name: artifactory.colruyt.int/bps/node22:latest
   before_script:
     - cd $CI_PROJECT_DIR
     - npm ci --cache .npm/ --no-fund --no-audit --prefer-offline --loglevel=error
