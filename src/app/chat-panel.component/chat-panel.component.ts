@@ -26,10 +26,8 @@ export class ChatPanelComponent implements OnInit, OnDestroy{
   ngOnInit(): void {
     this.subscription = this.chatService.message$.subscribe(chunkData => {
         const last = this.messages[this.messages.length - 1];
-        // Append chunk
         last.content += chunkData;
         this.cdr.detectChanges();
-        //this.messages.push({type: 'bot', content: chunkData});
     });
 
     this.doneSub = this.chatService.done$.subscribe(() => {
