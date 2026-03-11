@@ -1,20 +1,29 @@
 import {Injectable, NgZone} from '@angular/core';
 import {filter, map, Observable, Subject, tap} from 'rxjs';
 import {environment} from '../../environments/environment';
-import {MessageRequest, SseEvent} from '../model/event';
+import {ConversationSession, FeedbackRequest, MessageRequest, SseEvent} from '../model/event';
+import { HttpClient } from '@angular/common/http';
 
 @Injectable({
   providedIn: 'root',
 })
 export class ChatService {
   private readonly eventSubject = new Subject<SseEvent>();
-  constructor(private readonly ngZone: NgZone) {
+  private conversationId: string | null = null;
+  constructor(private readonly ngZone: NgZone, private http: HttpClient) {
   }
 
 
   createConversation(){
+     this.http.post<ConversationSession>(`${environment.apiUrl}/rest/conversations`, {})
+      .subscribe({
+        next: (conversationSession) => this.conversationId = conversationSession.conversation_id,
+        error: (err) => console.error('cannot create conversation', err)
+        });
+  }
 
-
+  postFeedback(feedback: FeedbackRequest){
+    this.http.post(`${environment.apiUrl}/rest/conversations/{conversation_id}/feedback`, feedback);
   }
 
   // each component subscribes to its own stream
@@ -35,10 +44,9 @@ export class ChatService {
   );
 
   stream(prompt: MessageRequest): Observable<void> {
-    const url = `${environment.apiUrl}/rest/stream`;
+    const url = `${environment.apiUrl}/rest/conversations/dsdsd-1234dd-ddd/stream`;
     return new Observable(observer => {
       const controller = new AbortController();
-
       fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'text/event-stream' },
