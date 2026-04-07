@@ -1,0 +1,99 @@
+<div class="sql-panel" [class.panel-collapsed]="isPanelCollapsed()">
+
+  <div class="panel-header">
+    <button class="collapse-btn" (click)="togglePanel()" [title]="isPanelCollapsed() ? 'Expand panel' : 'Collapse panel'">
+      {{ isPanelCollapsed() ? '»»' : '««' }}
+    </button>
+  </div>
+
+  @if (!isPanelCollapsed()) {
+    <div class="panel-scroll">
+
+      <div class="exports-section">
+        <div class="section-title">Exports</div>
+        <button class="btn-refresh">Refresh exports</button>
+        <div class="empty-state">No export files found.</div>
+      </div>
+
+      <div class="queries-section">
+        <div class="section-title">Queries</div>
+
+        <div class="queries-list">
+
+          @if (queries().length === 0) {
+            <div class="empty-queries">
+              <p>Queries will appear here as you chat</p>
+            </div>
+          }
+
+          <!-- Read both signals at the top of the loop so Angular tracks them -->
+          @let states = queryStates();
+
+          @for (query of queries(); track query.id) {
+            @let collapsed = !!states.get(query.id);
+
+            <div class="query-card">
+              <div class="query-card-header">
+                <span class="query-number">{{ query.title }}</span>
+                <div class="query-actions">
+                  <button class="action-btn copy-btn" (click)="copyQuery(query.sql, $event)" title="Copy SQL">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="9" y="9" width="13" height="13" rx="2"/>
+                      <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+                    </svg>
+                  </button>
+                  <button class="chevron-btn" (click)="toggleQuery(query.id, $event)">
+                    <span class="chevron-arrow" [class.chevron-collapsed]="collapsed"></span>
+                  </button>
+                </div>
+              </div>
+
+              @if (!collapsed) {
+                <div class="query-body">
+                  <div class="code-block">
+                    <div class="code-block-toolbar">
+                      <span class="code-lang">SQL</span>
+                    </div>
+                    <pre class="code-content"><code [innerHTML]="highlightSql(query.sql)"></code></pre>
+                  </div>
+
+                  @if (query.result) {
+                    <div class="result-section">
+                      <div class="result-header">
+                        <span class="result-label">Results</span>
+                        <span class="result-count">{{ query.result.rowCount }} rows · {{ formatTime(query.result.executionTime) }}</span>
+                      </div>
+                      <div class="table-wrapper">
+                        <table class="result-table">
+                          <thead>
+                          <tr>
+                            @for (col of query.result.columns; track col) {
+                              <th>{{ col }}</th>
+                            }
+                          </tr>
+                          </thead>
+                          <tbody>
+                            @for (row of query.result.rows; track $index) {
+                              <tr>
+                                @for (cell of row; track $index) {
+                                  <td>{{ cell }}</td>
+                                }
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          }
+
+        </div>
+      </div>
+
+    </div>
+  }
+
+</div>

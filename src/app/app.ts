@@ -1,51 +1,48 @@
-import {Component, HostListener} from '@angular/core';
-import {ChatPanelComponent} from './chat-panel.component/chat-panel.component';
-import {SqlPanelComponent} from './sql-panel.component/sql-panel.component';
+import {
+  Component, ElementRef, ViewChild, signal,
+  ViewEncapsulation, inject, OnInit
+} from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { SqlPanelComponent } from './components/sql-panel/sql-panel.component';
+import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
+import { DividerComponent } from './components/divider/divider.component';
+import { ChatService } from './services/chat.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [ChatPanelComponent, SqlPanelComponent],
-  templateUrl: './app.html',
-  styleUrl: './app.css'
+  imports: [CommonModule, SqlPanelComponent, ChatPanelComponent, DividerComponent],
+  encapsulation: ViewEncapsulation.None,
+  templateUrl: `./app.html`,
+  styleUrls: ['./app.css'],
 })
-export class App {
+export class App implements OnInit {
+  @ViewChild('container') containerRef!: ElementRef<HTMLDivElement>;
 
-  leftWidth = 40; // %
-  dragging = false;
+  chat = inject(ChatService);
+  leftWidth = signal(420);
+  isPanelCollapsed = signal(false);
+  private lastWidth = 420;
 
-  startDrag() {
-    this.dragging = true;
+  ngOnInit() {
+    this.init();
   }
 
-  stopDrag() {
-    this.dragging = false;
+  init() {
+    this.chat.createConversation();
   }
 
-  @HostListener('document:mousemove', ['$event'])
-  onMouseMove(event: MouseEvent) {
-    if (!this.dragging) return;
-
-    const percent = (event.clientX / window.innerWidth) * 100;
-    this.leftWidth = Math.min(60, Math.max(20, percent));
+  onDrag(clientX: number) {
+    const container = this.containerRef?.nativeElement;
+    if (!container) return;
+    const rect = container.getBoundingClientRect();
+    const clamped = Math.max(240, Math.min(clientX - rect.left, rect.width * 0.7));
+    this.leftWidth.set(clamped);
+    this.lastWidth = clamped;
   }
 
-
-/*  startResize(event: MouseEvent) {
-    const startX = event.clientX;
-
-    const move = (e: MouseEvent) => {
-      const delta = e.clientX - startX;
-      const percent = (delta / window.innerWidth) * 100;
-      this.leftWidth = Math.min(70, Math.max(20, this.leftWidth + percent));
-    };
-
-    const stop = () => {
-      window.removeEventListener('mousemove', move);
-      window.removeEventListener('mouseup', stop);
-    };
-
-    window.addEventListener('mousemove', move);
-    window.addEventListener('mouseup', stop);
-  }*/
+  onPanelCollapsed(collapsed: boolean) {
+    this.isPanelCollapsed.set(collapsed);
+    if (!collapsed) this.leftWidth.set(this.lastWidth);
+  }
 }

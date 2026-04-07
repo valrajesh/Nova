@@ -1,18 +1,36 @@
-<div class="container">
+<div class="app-container" #container>
 
-  <div class="left" [style.width.%]="leftWidth">
-    <app-sql-panel></app-sql-panel>
-  </div>
+  <!-- Initializing overlay -->
+  @if (chat.isInitializing()) {
+    <div class="init-overlay">
+      <div class="init-spinner"></div>
+      <span>Starting conversation...</span>
+    </div>
+  }
 
-  <!-- DIVIDER -->
-  <div
-    class="divider"
-    (mousedown)="startDrag()"
-    (mouseup)="stopDrag()"
-  ></div>
+  <!-- Init error overlay -->
+  @if (chat.initError()) {
+    <div class="init-overlay init-error">
+      <span>⚠️ {{ chat.initError() }}</span>
+      <button class="retry-btn" (click)="init()">Retry</button>
+    </div>
+  }
 
-  <div class="right">
-    <app-chat-panel></app-chat-panel>
-  </div>
+  <!-- Main layout — shown once conversation_id is ready -->
+  @if (!chat.isInitializing() && !chat.initError()) {
+    <div class="panel left-panel"
+         [style.width]="isPanelCollapsed() ? '44px' : leftWidth() + 'px'"
+         [style.min-width]="isPanelCollapsed() ? '44px' : '240px'">
+      <app-sql-panel (panelCollapsed)="onPanelCollapsed($event)" />
+    </div>
+
+    @if (!isPanelCollapsed()) {
+      <app-divider (drag)="onDrag($event)" />
+    }
+
+    <div class="panel right-panel">
+      <app-chat-panel />
+    </div>
+  }
 
 </div>

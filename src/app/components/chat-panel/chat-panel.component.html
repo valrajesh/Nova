@@ -1,0 +1,87 @@
+<div class="chat-panel">
+
+  <div class="chat-header">
+    <div class="chat-header-left">
+      <div class="chat-bot-avatar">🤖</div>
+      <div class="chat-header-info">
+        <span class="chat-brand-name">C.A.R.A</span>
+        <span class="chat-brand-sub">Conversational Analytics &amp; Reporting Assistant</span>
+      </div>
+    </div>
+    <button class="chat-menu-btn" title="More options">⋮</button>
+  </div>
+
+  <div class="chat-messages-area">
+
+    @for (msg of messages(); track msg.id) {
+
+      @if (msg.role === 'bot') {
+        <div class="chat-msg-row chat-msg-bot">
+          <div class="chat-avatar chat-avatar-bot">🤖</div>
+          <div class="chat-msg-content">
+            <div class="chat-bubble chat-bubble-bot">
+              @if (msg.isStreaming && msg.content === '') {
+                <div class="chat-typing-bubble">
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                  <span class="dot"></span>
+                </div>
+              } @else {
+                <div class="msg-body" [innerHTML]="renderContent(msg.content)"></div>
+                @if (msg.isStreaming) {
+                  <span class="streaming-cursor">▋</span>
+                }
+              }
+            </div>
+            <span class="chat-msg-time">{{ formatTime(msg.timestamp) }}</span>
+          </div>
+        </div>
+      }
+
+      @if (msg.role === 'user') {
+        <div class="chat-msg-row chat-msg-user">
+          <div class="chat-msg-content chat-msg-content-user">
+            <div class="chat-bubble chat-bubble-user">
+              <div class="msg-body">{{ msg.content }}</div>
+            </div>
+            <span class="chat-msg-time chat-msg-time-user">{{ formatTime(msg.timestamp) }}</span>
+          </div>
+          <div class="chat-avatar chat-avatar-user">👤</div>
+        </div>
+      }
+
+    }
+
+    <div #messagesEnd></div>
+  </div>
+
+  <div class="chat-input-area">
+    <div class="chat-input-wrapper">
+      <textarea
+        class="chat-textarea"
+        [ngModel]="inputText()"
+        (ngModelChange)="inputText.set($event)"
+        (keydown)="onKeyDown($event)"
+        placeholder="Ask C.A.R.A any question ... 🤙"
+        rows="1"
+        [disabled]="isStreaming()"
+      ></textarea>
+      <button
+        class="chat-send-btn"
+        [class.chat-send-active]="inputText().trim().length > 0 && !isStreaming()"
+        [disabled]="!inputText().trim() || isStreaming()"
+        (click)="sendMessage()"
+      >
+        @if (isStreaming()) {
+          <span class="stop-icon">■</span>
+        } @else {
+          &#10148;
+        }
+      </button>
+    </div>
+    <div class="chat-input-hint">
+      Press <kbd>Enter</kbd> to send &nbsp;·&nbsp; <kbd>Shift+Enter</kbd> for newline
+    </div>
+  </div>
+
+</div>
