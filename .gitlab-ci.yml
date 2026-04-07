@@ -78,3 +78,39 @@ Containerize and Publish FE:
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
     - if: '$CI_COMMIT_BRANCH == "master"'
+
+Deploy image to TEST:
+  stage: deploy to TEST
+  image:
+    name: artifactory.colruyt.int/bps/skaffold:latest
+  before_script:
+    - git config --global user.email "gitlabtechuser@gitlab.colruytgroup.com"
+    - git config --global user.name "Gitlab CI"
+    - echo "${GITLAB_CI_SSH}" >> ~/.ssh/id_rsa
+  script:
+    - cd /tmp
+    - git clone git@gitlab.colruytgroup.com:customer_relation/containerizations/k8s-config-cust.git
+    - cd /tmp/k8s-config-cust/test/cust-carabot
+    - kustomize edit set image $REGISTRY/cust/cust-carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
+    - git commit -a -m "Bump custcarabot to $(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA" || true
+    - git push
+  only:
+    - master
+
+Deploy image to SYST:
+  stage: deploy to SYST
+  image:
+    name: artifactory.colruyt.int/bps/skaffold:latest
+  before_script:
+    - git config --global user.email "gitlabtechuser@gitlab.colruytgroup.com"
+    - git config --global user.name "Gitlab CI"
+    - echo "${GITLAB_CI_SSH}" >> ~/.ssh/id_rsa
+  script:
+    - cd /tmp
+    - git clone git@gitlab.colruytgroup.com:customer_relation/containerizations/k8s-config-cust.git
+    - cd /tmp/k8s-config-cust/syst/cust-carabot
+    - kustomize edit set image $REGISTRY/cust/cust-carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
+    - git commit -a -m "Bump custcarabot to $(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA" || true
+    - git push
+  only:
+    - master
