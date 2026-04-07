@@ -91,7 +91,7 @@ Deploy image to TEST:
     - cd /tmp
     - git clone git@gitlab.colruytgroup.com:customer_relation/containerizations/k8s-config-cust.git
     - cd /tmp/k8s-config-cust/test/cust-carabot
-    - kustomize edit set image $REGISTRY/cust/cust-carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
+    - kustomize edit set image $REGISTRY/cust/carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
     - git commit -a -m "Bump custcarabot to $(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA" || true
     - git push
   only:
@@ -109,7 +109,7 @@ Deploy image to SYST:
     - cd /tmp
     - git clone git@gitlab.colruytgroup.com:customer_relation/containerizations/k8s-config-cust.git
     - cd /tmp/k8s-config-cust/syst/cust-carabot
-    - kustomize edit set image $REGISTRY/cust/cust-carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
+    - kustomize edit set image $REGISTRY/cust/carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
     - git commit -a -m "Bump custcarabot to $(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA" || true
     - git push
   only:
