@@ -80,7 +80,7 @@ Containerize and Publish FE:
     - if: '$CI_COMMIT_BRANCH == "master"'
 
 Deploy image to TEST:
-  stage: deploy to TEST
+  stage: deploy-to-test
   image:
     name: artifactory.colruyt.int/bps/skaffold:latest
   before_script:
@@ -98,7 +98,7 @@ Deploy image to TEST:
     - master
 
 Deploy image to SYST:
-  stage: deploy to SYST
+  stage: deploy-to-syst
   image:
     name: artifactory.colruyt.int/bps/skaffold:latest
   before_script:
