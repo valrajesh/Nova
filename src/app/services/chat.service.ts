@@ -1,7 +1,8 @@
 import { Injectable, signal, inject, NgZone } from '@angular/core';
-import {ChatMessage, ConversationSession, MessageRequest, SqlQuery, SqlResult} from '../models/chat.models';
+import {ChatMessage, ConversationSession, FeedbackRequest, MessageRequest, SqlQuery, SqlResult} from '../models/chat.models';
 import {environment} from '../../environments/environment';
 import {HttpClient} from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {
@@ -95,6 +96,10 @@ export class ChatService {
       }
     });*/
 
+  }
+
+  postFeedback(feedback : FeedbackRequest): Observable<any>{
+     return this.http.post(`${environment.apiUrl}/conversations/{conversationId}/feedback`, feedback);
   }
 
   sendMessage(prompt: MessageRequest) {

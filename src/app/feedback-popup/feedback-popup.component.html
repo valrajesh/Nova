@@ -1,0 +1,56 @@
+<div class="popup-backdrop" (click)="onBackdropClick($event)">
+  <div class="popup">
+
+    <!-- Header -->
+    <div class="popup-header">
+      <div class="popup-title-row">
+                <span class="popup-icon">{{ feedbackType == FeedbackType.THUMBS_UP ? '👍' : '👎' }}</span>
+        <span class="popup-title">{{ title }}</span>
+      </div>
+      <button class="popup-close" (click)="close.emit()">✕</button>
+    </div>
+
+    <!-- Success state -->
+    @if (submitSuccess()) {
+      <div class="popup-success">
+        <span class="success-icon">✓</span>
+        <span>Thanks for your feedback!</span>
+      </div>
+    } @else {
+
+      <!-- Body -->
+      <div class="popup-body">
+        <textarea
+          class="popup-textarea"
+          [(ngModel)]="comment"
+          [placeholder]="placeholder"
+          rows="4"
+          [disabled]="isSubmitting()"
+        ></textarea>
+
+        @if (submitError()) {
+          <div class="popup-error">⚠️ {{ submitError() }}</div>
+        }
+      </div>
+
+      <!-- Footer -->
+      <div class="popup-footer">
+        <button class="btn-cancel" (click)="close.emit()" [disabled]="isSubmitting()">
+          Cancel
+        </button>
+        <button class="btn-submit"
+                [class.btn-loading]="isSubmitting()"
+                [disabled]="isSubmitting()"
+                (click)="submit()">
+          @if (isSubmitting()) {
+            <span class="btn-spinner"></span> Submitting...
+          } @else {
+            Submit Feedback
+          }
+        </button>
+      </div>
+
+    }
+
+  </div>
+</div>

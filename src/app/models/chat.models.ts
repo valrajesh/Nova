@@ -27,7 +27,7 @@ export interface MessageRequest{
 
 
 export interface FeedbackRequest{
-  score: string;
+  score: FeedbackType;
   comment: string;
   ai_response?: string;
 }
@@ -42,4 +42,9 @@ export interface ExportFile {
   name: string;
   size: string;
   createdAt: Date;
+}
+
+export enum FeedbackType{
+   THUMBS_UP = 'thumbs_up',
+   THUMBS_DOWN = 'thumbs_down'
 }

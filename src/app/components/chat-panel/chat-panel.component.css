@@ -295,3 +295,137 @@
   font-size: 10px;
   color: #666;
 }
+
+/* ── Streaming cursor ── */
+.streaming-cursor {
+  display: inline-block;
+  color: #e8472a;
+  font-weight: bold;
+  animation: blink 0.8s step-end infinite;
+  margin-left: 1px;
+  vertical-align: baseline;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+
+/* ── Message body markdown styles ── */
+.msg-body { display: inline; }
+
+.msg-body strong { font-weight: 700; color: #1a1a1a; }
+.msg-body em     { font-style: italic; }
+
+.msg-body .inline-code {
+  background: #f0f0f4;
+  border: 1px solid #ddd;
+  border-radius: 3px;
+  padding: 1px 5px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 12px;
+  color: #c0392b;
+}
+
+.msg-body .inline-code-block {
+  display: block;
+  background: #f8f8f8;
+  border: 1px solid #e0e0e0;
+  border-radius: 6px;
+  padding: 10px 14px;
+  font-family: 'Consolas', 'Monaco', monospace;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #333;
+  overflow-x: auto;
+  margin: 8px 0;
+  white-space: pre;
+}
+
+.msg-body .msg-list {
+  padding-left: 20px;
+  margin: 6px 0;
+}
+
+.msg-body .msg-list li {
+  margin: 3px 0;
+  line-height: 1.6;
+}
+
+/* ── Disabled textarea while streaming ── */
+.chat-textarea:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* ── Stop icon in send button while streaming ── */
+.stop-icon {
+  font-size: 11px;
+  color: white;
+}
+
+/* ── Feedback row (time + thumbs) ── */
+.feedback-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.thumb-btns {
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+/* Show thumbs on hover of the message row */
+.chat-msg-row:hover .thumb-btns {
+  opacity: 1;
+}
+
+.thumb-btn {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  padding: 3px 6px;
+  font-size: 14px;
+  cursor: pointer;
+  line-height: 1;
+  transition: background 0.15s, border-color 0.15s, transform 0.1s;
+}
+
+.thumb-btn:hover:not(:disabled) {
+  background: #f0f0f4;
+  border-color: #ddd;
+  transform: scale(1.15);
+}
+
+.thumb-btn:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* Highlight the chosen thumb */
+.thumb-btn.thumb-active-up {
+  background: #eafaf0;
+  border-color: #b8e8c8;
+  opacity: 1 !important;
+}
+
+.thumb-btn.thumb-active-down {
+  background: #fdf0ee;
+  border-color: #f5c6c0;
+  opacity: 1 !important;
+}
+
+/* Keep active thumb visible even when not hovering */
+.thumb-active-up,
+.thumb-active-down {
+  opacity: 1 !important;
+}
+
+.chat-msg-row:hover .thumb-active-up,
+.chat-msg-row:hover .thumb-active-down {
+  opacity: 1;
+}

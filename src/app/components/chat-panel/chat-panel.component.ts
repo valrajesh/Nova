@@ -5,12 +5,18 @@ import {
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ChatService } from '../../services/chat.service';
-import {MessageRequest} from '../../models/chat.models';
+import { FeedbackPopupComponent } from '../../feedback-popup/feedback-popup.component';
+import {FeedbackType, MessageRequest } from '../../models/chat.models';
+
+interface FeedbackState {
+  messageId: string;
+  type: FeedbackType;
+}
 
 @Component({
   selector: 'app-chat-panel',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, FeedbackPopupComponent],
   templateUrl: './chat-panel.component.html',
   styleUrls: ['./chat-panel.component.css'],
   encapsulation: ViewEncapsulation.None
@@ -22,14 +28,20 @@ export class ChatPanelComponent implements AfterViewChecked {
   inputText = signal('');
   private shouldScroll = false;
 
-  // Expose signals directly — NOT via getter — so template tracks them
-  messages = this.chat.messages;
+  // Expose signals directly so Angular tracks them in template
+  messages    = this.chat.messages;
   isStreaming = this.chat.isStreaming;
 
+  // Feedback popup state
+  activeFeedback = signal<FeedbackState | null>(null);
+
+  // Track which messages already have feedback submitted
+  // key: messageId, value: 'up' | 'down'
+  feedbackGiven = signal<Record<string, FeedbackType>>({});
+
   constructor() {
-    // Auto-scroll whenever messages signal changes
     effect(() => {
-      this.messages(); // track signal
+      this.messages();
       this.shouldScroll = true;
     });
   }
@@ -51,8 +63,8 @@ export class ChatPanelComponent implements AfterViewChecked {
     const text = this.inputText().trim();
     if (!text || this.isStreaming()) return;
     this.inputText.set('');
-    const messageRequest : MessageRequest = {content: text};
-    this.chat.sendMessage(messageRequest);
+    const content: MessageRequest = {content: text}
+    this.chat.sendMessage(content);
   }
 
   onKeyDown(event: KeyboardEvent) {
@@ -62,6 +74,31 @@ export class ChatPanelComponent implements AfterViewChecked {
     }
   }
 
+  // ── Feedback ──────────────────────────────────────────────────────────────
+  openFeedback(messageId: string, type: FeedbackType) {
+    this.activeFeedback.set({ messageId, type });
+  }
+
+  onFeedbackSubmitted(type: FeedbackType) {
+    const msgId = this.activeFeedback()?.messageId;
+    if (msgId) {
+      this.feedbackGiven.update(map => ({ ...map, [msgId]: type }));
+    }
+  }
+
+  onFeedbackSubmittedEvent(event: unknown) {
+    this.onFeedbackSubmitted(event as FeedbackType);
+  }
+
+  onFeedbackClosed() {
+    this.activeFeedback.set(null);
+  }
+
+  getFeedback(messageId: string): FeedbackType | null {
+    return this.feedbackGiven()[messageId] ?? null;
+  }
+
+  // ── Markdown renderer ─────────────────────────────────────────────────────
   renderContent(content: string): string {
     if (!content) return '';
 
@@ -70,13 +107,9 @@ export class ChatPanelComponent implements AfterViewChecked {
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;');
 
-    // Code blocks
     html = html.replace(/```[\w]*\n?([\s\S]*?)```/g, '<pre class="inline-code-block"><code>$1</code></pre>');
-    // Inline code
     html = html.replace(/`([^`]+)`/g, '<code class="inline-code">$1</code>');
-    // Bold
     html = html.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-    // Italic
     html = html.replace(/\*([^*]+)\*/g, '<em>$1</em>');
 
     const lines = html.split('\n');
@@ -114,4 +147,6 @@ export class ChatPanelComponent implements AfterViewChecked {
   formatTime(date: Date): string {
     return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
   }
+
+  protected readonly FeedbackType = FeedbackType;
 }

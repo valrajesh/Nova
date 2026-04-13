@@ -16,9 +16,12 @@
     @for (msg of messages(); track msg.id) {
 
       @if (msg.role === 'bot') {
+        @let given = feedbackGiven()[msg.id];
+
         <div class="chat-msg-row chat-msg-bot">
           <div class="chat-avatar chat-avatar-bot">🤖</div>
           <div class="chat-msg-content">
+
             <div class="chat-bubble chat-bubble-bot">
               @if (msg.isStreaming && msg.content === '') {
                 <div class="chat-typing-bubble">
@@ -33,7 +36,32 @@
                 }
               }
             </div>
-            <span class="chat-msg-time">{{ formatTime(msg.timestamp) }}</span>
+
+            <!-- Thumbs — only shown after streaming is done -->
+            @if (!msg.isStreaming && msg.content !== '') {
+              <div class="feedback-row">
+                <span class="chat-msg-time">{{ formatTime(msg.timestamp) }}</span>
+                <div class="thumb-btns">
+                  <button
+                    class="thumb-btn"
+                    [class.thumb-active-up]="given === FeedbackType.THUMBS_UP"
+                    [disabled]="!!given"
+                    (click)="openFeedback(msg.id, FeedbackType.THUMBS_UP)"
+                    title="Good response">
+                    👍
+                  </button>
+                  <button
+                    class="thumb-btn"
+                    [class.thumb-active-down]="given === FeedbackType.THUMBS_DOWN"
+                    [disabled]="!!given"
+                    (click)="openFeedback(msg.id, FeedbackType.THUMBS_DOWN)"
+                    title="Bad response">
+                    👎
+                  </button>
+                </div>
+              </div>
+            }
+
           </div>
         </div>
       }
@@ -85,3 +113,12 @@
   </div>
 
 </div>
+
+<!-- Feedback popup — rendered outside the scroll area so it overlays everything -->
+@if (activeFeedback()) {
+  <app-feedback-popup
+    [messageId]="activeFeedback()!.messageId"
+    [feedbackType]="activeFeedback()!.type"
+    (close)="onFeedbackClosed()"
+    (submitted)="onFeedbackSubmittedEvent($event)"></app-feedback-popup>
+}
