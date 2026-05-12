@@ -25,4 +25,9 @@ include:
       application_path: "/entra/"
       application_name: "carabot-ui"
 
+test-deploy:
+  needs:
+    - job: conjur_secret_retrieval
+    - job: package
+
 
