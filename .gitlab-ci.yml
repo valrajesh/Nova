@@ -1,6 +1,7 @@
 stages:
   - install
   - build
+  - package
   - containerize-publish
   - deploy-to-test
   - deploy-to-syst
