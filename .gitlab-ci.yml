@@ -28,6 +28,8 @@ include:
 test-deploy:
   needs:
     - job: conjur_secret_retrieval
+      artifacts: true
     - job: package
+      artifacts: true
 
 
