@@ -1,0 +1,38 @@
+"cgapp": "1.0.0"
+"id": "9acfc10f-4480-11f1-bf09-e05643e9a06a"
+"info":
+  "title": "carabot"
+  "description": "Angular frontend application for CARABOT"
+"support":
+  "ombuds": "AGMAILING"
+  "operatorInstructions": ""
+  "serviceCenter": "sc009"
+"authentication":
+  "applicationType": "SPA"
+  "grantType": "authorizationCode"
+  "cgEntraID":
+    "environments":
+      "prod":
+        "idAppRegistration": "576a8fd2-680e-46c2-bb9a-ca78e24a964c"
+      "syst":
+        "idAppRegistration": "31bfdd64-58f4-470e-ae00-303f91051e31"
+      "test":
+        "idAppRegistration": "00c98dc5-a3c6-46fb-ab6d-e10c47f03f95"
+
+"consumption":
+  "apis":
+    - "apiId": "9acfc10f-4480-11f1-bf09-e05643e9a06a"
+      "environments":
+        "test":
+          "idAppRegistration": "00c98dc5-a3c6-46fb-ab6d-e10c47f03f95"
+        "syst":
+          "idAppRegistration": "31bfdd64-58f4-470e-ae00-303f91051e31"
+        "prod":
+          "idAppRegistration": "576a8fd2-680e-46c2-bb9a-ca78e24a964c"
+      "appScopes":
+        - default
+      "appRoles":
+        - cara_prod_consultor
+        - cara_syst_consultor
+        - cara_test_consultor
+
