@@ -26,10 +26,6 @@ include:
       application_name: "carabot-ui"
 
 test-deploy:
-  needs:
-    - job: conjur_secret_retrieval
-      artifacts: true
-    - job: package
-      artifacts: true
-
-
+  variables:
+    apim_entra_client_secret: $APIM_ENTRA_CLIENT_SECRET
+    
