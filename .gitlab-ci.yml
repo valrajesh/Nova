@@ -15,7 +15,7 @@ include:
       environment: "PROD"
       conjur_secrets: "APIM_ENTRA_CLIENT_SECRET=vault/Conjur_LOB/SEC_AGMAILING/efcb0a30-a119-472e-b917-fd6017913e0e_092e9c81/password"
 
-  - component: $CI_SERVER_FQDN/ApplicationIntegration/catalogcomponents/apimcicid/apim-application-buildndeploy@0.0.9
+  - component: $CI_SERVER_FQDN/ApplicationIntegration/catalogcomponents/apimcicid/apim-application-buildndeploy@1.0.0
     inputs:
       # Entra credentials
       apim_entra_client_id: "efcb0a30-a119-472e-b917-fd6017913e0e"
@@ -24,8 +24,4 @@ include:
       env: "test"
       application_path: "/entra/"
       application_name: "carabot-ui"
-
-test-deploy:
-  variables:
-    apim_entra_client_secret: $APIM_ENTRA_CLIENT_SECRET
     
