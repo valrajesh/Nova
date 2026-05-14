@@ -26,3 +26,112 @@ include:
       conjur_job_name: "Secret retrieval from Conjur"
       application_path: "/entra/"
       application_name: "carabot-ui"
+
+cache:
+  key:
+    files:
+      - $CI_PROJECT_DIR/package-lock.json
+  paths:
+    - .npm/
+.node-tasks:
+  image:
+    name: artifactory.colruyt.int/bps/node22:latest
+  before_script:
+    - cd $CI_PROJECT_DIR
+    - npm ci --cache .npm/ --no-fund --no-audit --prefer-offline --loglevel=error
+
+Install FE:
+  extends: .node-tasks
+  stage: install
+  cache:
+    - key: ${CI_JOB_NAME}
+      paths:
+        - .npm/
+      when: on_success
+      policy: pull-push
+  script:
+    - echo "Install FE..."
+    - echo $CI_PROJECT_DIR
+    - cd $CI_PROJECT_DIR
+    - npm ci --cache .npm/ --no-fund --no-audit --prefer-offline --loglevel=error
+  retry:
+    max: 2
+    when: runner_system_failure
+  artifacts:
+    paths:
+      - node_modules
+
+Build FE:
+  extends: .node-tasks
+  stage: build
+  needs: ["Install FE"]
+  script:
+    - npm run build:prod
+  artifacts:
+    name: app
+    paths:
+      - $CI_PROJECT_DIR/dist/carabot-ui
+    expire_in: 20 minutes
+
+Containerize and Publish FE:
+  stage: containerize-publish
+  needs: ["Build FE"]
+  image:
+    name: artifactory.colruyt.int/bps/buildah:v1.42.0
+  variables:
+    STORAGE_DRIVER: "vfs"
+    BUILDAH_FORMAT: docker
+    BUILDAH_ISOLATION: chroot
+    FRONTEND_ROOT: "$CI_PROJECT_DIR"
+    DOCKERFILE: "$CI_PROJECT_DIR/Dockerfile"
+    IMAGE_NAME: "carabot-ui"
+  before_script:
+    - echo "Preparing Buildah environment for $REGISTRY"
+    - mkdir -p "$CI_PROJECT_DIR/containers/containers" "$CI_PROJECT_DIR/run"
+    - buildah login -u "$REGISTRY_USER" -p "$REGISTRY_PASSWORD" "$REGISTRY"
+  script:
+    - IMAGE_TAG="${CI_PIPELINE_CREATED_AT:0:10}-$CI_COMMIT_SHORT_SHA"
+    - echo "Building container image:$IMAGE_NAME:$IMAGE_TAG"
+    - buildah build --layers=false -f "$DOCKERFILE" -t "$IMAGE_NAME:$IMAGE_TAG" "$FRONTEND_ROOT"
+    - buildah tag "$IMAGE_NAME:$IMAGE_TAG" "$REGISTRY/cust/${IMAGE_NAME}:${IMAGE_TAG}"
+    - buildah push "$REGISTRY/cust/${IMAGE_NAME}:${IMAGE_TAG}"
+
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH == "master"'
+
+Deploy image to TEST:
+  stage: deploy-to-test
+  image:
+    name: artifactory.colruyt.int/bps/skaffold:latest
+  before_script:
+    - git config --global user.email "gitlabtechuser@gitlab.colruytgroup.com"
+    - git config --global user.name "Gitlab CI"
+    - echo "${GITLAB_CI_SSH}" >> ~/.ssh/id_rsa
+  script:
+    - cd /tmp
+    - git clone git@gitlab.colruytgroup.com:customer_relation/containerizations/k8s-config-cust.git
+    - cd /tmp/k8s-config-cust/test/cust-carabot
+    - kustomize edit set image $REGISTRY/cust/carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
+    - git commit -a -m "Bump custcarabot to $(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA" || true
+    - git push
+  only:
+    - master
+
+Deploy image to SYST:
+  stage: deploy-to-syst
+  image:
+    name: artifactory.colruyt.int/bps/skaffold:latest
+  before_script:
+    - git config --global user.email "gitlabtechuser@gitlab.colruytgroup.com"
+    - git config --global user.name "Gitlab CI"
+    - echo "${GITLAB_CI_SSH}" >> ~/.ssh/id_rsa
+  script:
+    - cd /tmp
+    - git clone git@gitlab.colruytgroup.com:customer_relation/containerizations/k8s-config-cust.git
+    - cd /tmp/k8s-config-cust/syst/cust-carabot
+    - kustomize edit set image $REGISTRY/cust/carabot-ui:$(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA
+    - git commit -a -m "Bump custcarabot to $(date +"%Y-%m-%d")-$CI_COMMIT_SHORT_SHA" || true
+    - git push
+  only:
+    - master
