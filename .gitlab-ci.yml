@@ -1,7 +1,6 @@
 stages:
   - install
   - build
-  - conjur_secret_retrieval
   - secrets
   - deploy
   - package
