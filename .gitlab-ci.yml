@@ -21,7 +21,7 @@ include:
       # Entra credentials
       apim_entra_client_id: "efcb0a30-a119-472e-b917-fd6017913e0e"
       apim_entra_client_secret: $APIM_ENTRA_CLIENT_SECRET
-      apim_entra_scope: "api://ebf85392-8a48-46d4-8032-8e4c91184da4/.default"
+      APIM_ENTRA_SCOPE: "api://ebf85392-8a48-46d4-8032-8e4c91184da4/.default"
       env: "test"
       enable_syst_deploy: "true"
       conjur_job_name: "Secret retrieval from Conjur"
