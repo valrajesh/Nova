@@ -11,7 +11,7 @@ stages:
   - deploy-to-syst
 
 include:
-  - component: $CI_SERVER_FQDN/BPSSDPOS/cicd/gitlab-catalog-components/common-utilities/conjur-secret-retrieval@2.1.2-secret
+  - component: $CI_SERVER_FQDN/BPSSDPOS/cicd/gitlab-catalog-components/common-utilities/conjur-secret-retrieval@1.0.0
     inputs:
       environment: prod
       conjur_secrets: |
