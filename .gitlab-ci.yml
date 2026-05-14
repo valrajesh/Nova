@@ -20,5 +20,6 @@ include:
       apim_entra_client_id: "efcb0a30-a119-472e-b917-fd6017913e0e"
       apim_entra_client_secret: $APIM_ENTRA_CLIENT_SECRET
       env: "test"
+      enable_syst_deploy: "true"
       application_path: "/entra/"
       application_name: "carabot-ui"
