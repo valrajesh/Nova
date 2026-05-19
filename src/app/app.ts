@@ -7,6 +7,7 @@ import { SqlPanelComponent } from './components/sql-panel/sql-panel.component';
 import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
 import { DividerComponent } from './components/divider/divider.component';
 import { ChatService } from './services/chat.service';
+import { MsalAuthService } from '@colruytgroup/msal-angular';
 
 @Component({
   selector: 'app-root',
@@ -18,6 +19,7 @@ import { ChatService } from './services/chat.service';
 })
 export class App implements OnInit {
   @ViewChild('container') containerRef!: ElementRef<HTMLDivElement>;
+  private readonly authService = inject(MsalAuthService);
 
   chat = inject(ChatService);
   leftWidth = signal(420);
