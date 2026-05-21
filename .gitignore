@@ -5,6 +5,8 @@
 /tmp
 /out-tsc
 /bazel-out
+localhost-key.pem
+localhost.pem
 
 # Node
 /node_modules
