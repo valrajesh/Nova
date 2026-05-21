@@ -1,8 +1,8 @@
-import { Environment } from './environment.type';
+import { EnvironmentType } from './environment.type';
 
-export const environment: Environment = {
-  //apiUrl: 'http://localhost:8080/rest',
+export const environment: EnvironmentType = {
   apiUrl: '/api',
+  environment: 'dev',
   msalConfig: {
     client: {
       auth: {

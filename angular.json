@@ -30,6 +30,18 @@
             ]
           },
           "configurations": {
+            "mock": {
+              "fileReplacements": [
+                {
+                  "replace": "src/app/services/chat.service.ts",
+                  "with": "src/app/services/chat.mock.service.ts"
+                },
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.mock.ts"
+                }
+              ]
+            },
             "production": {
               "budgets": [
                 {
@@ -58,14 +70,20 @@
           "options": {
             "proxyConfig": "proxy.conf.json",
             "ssl": true,
+            "sslCert": "localhost.pem",
+            "sslKey": "localhost-key.pem",
             "port": 4300
           },
+
           "configurations": {
             "production": {
               "buildTarget": "carabot-ui:build:production"
             },
             "development": {
               "buildTarget": "carabot-ui:build:development"
+            },
+            "mock": {
+              "buildTarget": "carabot-ui:build:mock"
             }
           },
           "defaultConfiguration": "development"

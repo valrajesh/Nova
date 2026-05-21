@@ -3,11 +3,13 @@ import {ChatMessage, ConversationSession, FeedbackRequest, MessageRequest, SqlQu
 import {environment} from '../../environments/environment';
 import {HttpClient} from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { MsalService } from '@azure/msal-angular';
 
 @Injectable({ providedIn: 'root' })
 export class ChatService {
   private readonly zone = inject(NgZone);
   private readonly http = inject(HttpClient);
+  private readonly msalService = inject(MsalService);
 
   conversationId = signal<string | null>(null);
   isInitializing = signal(true);   // true while fetching conversation_id
@@ -81,11 +83,12 @@ export class ChatService {
     this.isInitializing.set(true);
     this.initError.set(null);
     //remove the below two lines when backend is ready
-    this.conversationId.set('550e8400-e29b-41d4-a716-446655440000');
-    this.isInitializing.set(false);
+    //this.conversationId.set('550e8400-e29b-41d4-a716-446655440000');
+    //this.isInitializing.set(false);
+    console.log("inside convo");
 
     //enable this when the backend is ready
-    /*this.http.post<ConversationSession>(`${environment.apiUrl}/conversations`, {}).subscribe({
+    this.http.post<ConversationSession>(`${environment.apiUrl}/conversations`, {}).subscribe({
       next: (data) => {
         this.conversationId.set(data.conversation_id);
         this.isInitializing.set(false);
@@ -94,86 +97,77 @@ export class ChatService {
         this.initError.set(`Server error ${err.status}: ${err.statusText}`);
         this.isInitializing.set(false);
       }
-    });*/
+    });
 
   }
-
   postFeedback(feedback : FeedbackRequest): Observable<any>{
-     return this.http.post(`${environment.apiUrl}/conversations/{conversationId}/feedback`, feedback);
+    return this.http.post(`${environment.apiUrl}/conversations/{conversationId}/feedback`, feedback);
   }
 
-  sendMessage(prompt: MessageRequest) {
+  sendMessage(prompt : MessageRequest) {
+    const url = `${environment.apiUrl}/conversations/${this.conversationId()}/stream`;
     this.addUserMessage(prompt.content);
     const botMsg = this.addBotPlaceholder();
     this.isStreaming.set(true);
-    this.streamMockResponse(botMsg.id);
-  }
 
-  private streamMockResponse(botMsgId: string) {
-    const mockSql = `SELECT\n  category,\n  SUM(revenue) AS total_revenue,\n  COUNT(*) AS order_count\nFROM orders\nWHERE order_date >= DATEADD(month, -3, GETDATE())\nGROUP BY category\nORDER BY total_revenue DESC;`;
-
-    const mockResult: SqlResult = {
-      columns: ['category', 'total_revenue', 'order_count'],
-      rows: [
-        ['Electronics', 148200.5, 312],
-        ['Clothing', 94750.0, 581],
-        ['Home & Garden', 67320.75, 428],
-        ['Sports', 43100.25, 267],
-        ['Books', 18450.0, 934]
-      ],
-      rowCount: 5,
-      executionTime: 142
-    };
-
-    const messageChunks = [
-      "Sure! Here's an analysis of your **top revenue categories** over the last 3 months.\n\n",
-      "I ran a query against the `orders` table, grouping sales by category. ",
-      "Here are the highlights:\n\n",
-      "- 🥇 **Electronics** leads with **$148,200** in revenue across 312 orders.\n",
-      "- 👗 **Clothing** follows at **$94,750** with the second-highest order volume.\n",
-      "- 🏡 **Home & Garden** brought in **$67,320** — a solid performer.\n\n",
-      "📌 *Note: Books had the most orders (934) but the lowest revenue, suggesting lower average order values.*\n\n",
-      "Let me know if you'd like to drill down further or compare with a previous period!"
-    ];
-
-    const events: Array<{ delayMs: number; block: string }> = [];
-
-    // Stream message chunks one by one
-    let cumulativeDelay = 100;
-    for (const chunk of messageChunks) {
-      events.push({
-        delayMs: cumulativeDelay,
-        block: `event: message\ndata: ${JSON.stringify({ content: chunk })}`
-      });
-      cumulativeDelay += 120 + Math.random() * 100;
-    }
-
-    // Emit the SQL query event
-    events.push({
-      delayMs: cumulativeDelay,
-      block: `event: sql\ndata: ${JSON.stringify({ query: mockSql })}`
-    });
-    cumulativeDelay += 300;
-
-    // Emit the result event
-    events.push({
-      delayMs: cumulativeDelay,
-      block: `event: result\ndata: ${JSON.stringify(mockResult)}`
-    });
-    cumulativeDelay += 200;
-
-    // Emit done event
-    events.push({
-      delayMs: cumulativeDelay,
-      block: `event: done\ndata: {}`
+    const tokenResponse = this.msalService.acquireTokenSilent({
+      scopes: ['api://00c98dc5-a3c6-46fb-ab6d-e10c47f03f95/default']
     });
 
-    // Schedule each event
-    for (const ev of events) {
-      setTimeout(() => {
-        this.zone.run(() => this.parseBlock(ev.block, botMsgId));
-      }, ev.delayMs);
-    }
+    tokenResponse.subscribe(token => {
+      fetch(url, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Accept': 'text/event-stream',
+          'Authorization': `Bearer ${token.accessToken}`,
+        },
+        body: JSON.stringify(prompt)
+      })
+        .then(response => {
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          if (!response.body) throw new Error('No response body');
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder();
+          let buffer = '';
+
+          const read = () => {
+            reader.read().then(({ done, value }) => {
+              if (done) {
+                this.zone.run(() => this.finishStreaming(botMsg.id));
+                return;
+              }
+
+              buffer += decoder.decode(value, { stream: true });
+
+              const blocks = buffer.split('\n\n');
+              // Last element may be incomplete — keep it in buffer
+              buffer = blocks.pop() ?? '';
+
+              for (const block of blocks) {
+                if (!block.trim()) continue;
+                this.zone.run(() => this.parseBlock(block, botMsg.id));
+              }
+
+              read();
+            }).catch(err => {
+              this.zone.run(() => {
+                this.appendChunk(botMsg.id, `\n\n⚠️ Stream error: ${err.message}`);
+                this.finishStreaming(botMsg.id);
+              });
+            });
+          };
+
+          read();
+        })
+        .catch(err => {
+          this.zone.run(() => {
+            this.appendChunk(botMsg.id, `\n\n⚠️ Connection error: ${err.message}`);
+            this.finishStreaming(botMsg.id);
+          });
+        });
+    })
   }
 
   private parseBlock(block: string, botMsgId: string) {

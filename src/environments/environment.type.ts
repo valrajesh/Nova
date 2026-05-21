@@ -1,7 +1,10 @@
-// src/environments/environment.type.ts
 import { MsalConfiguration } from '@colruytgroup/msal-angular';
 
-export type Environment = {
+export interface EnvironmentType {
   msalConfig: MsalConfiguration;
   apiUrl: string;
-};
+  environment: string;
+  caraBackendBasePath?: string;
+  caraNgBasePath?: string;
+}
+

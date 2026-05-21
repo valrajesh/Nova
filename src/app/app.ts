@@ -1,13 +1,10 @@
-import {
-  Component, ElementRef, ViewChild, signal,
-  ViewEncapsulation, inject, OnInit
-} from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { SqlPanelComponent } from './components/sql-panel/sql-panel.component';
-import { ChatPanelComponent } from './components/chat-panel/chat-panel.component';
-import { DividerComponent } from './components/divider/divider.component';
-import { ChatService } from './services/chat.service';
-import { MsalAuthService } from '@colruytgroup/msal-angular';
+import {Component, DestroyRef, effect, ElementRef, inject, OnInit, signal, ViewChild, ViewEncapsulation} from '@angular/core';
+import {CommonModule} from '@angular/common';
+import {SqlPanelComponent} from './components/sql-panel/sql-panel.component';
+import {ChatPanelComponent} from './components/chat-panel/chat-panel.component';
+import {DividerComponent} from './components/divider/divider.component';
+import {ChatService} from './services/chat.service';
+import {MsalAuthService} from '@colruytgroup/msal-angular';
 
 @Component({
   selector: 'app-root',
@@ -17,20 +14,31 @@ import { MsalAuthService } from '@colruytgroup/msal-angular';
   templateUrl: `./app.html`,
   styleUrls: ['./app.css'],
 })
-export class App implements OnInit {
+export class App {
   @ViewChild('container') containerRef!: ElementRef<HTMLDivElement>;
   private readonly authService = inject(MsalAuthService);
+  private readonly destroyRef = inject(DestroyRef);
 
   chat = inject(ChatService);
   leftWidth = signal(420);
   isPanelCollapsed = signal(false);
   private lastWidth = 420;
 
-  ngOnInit() {
-    this.init();
+  constructor() {
+    effect(() => {
+
+      const activeUser = this.authService.activeAccount();
+      if(activeUser){
+        console.log(activeUser);
+       this.init();
+      }
+    });
+
   }
 
+
   init() {
+
     this.chat.createConversation();
   }
 
