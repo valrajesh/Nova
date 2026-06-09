@@ -14,12 +14,16 @@
     "environments":
       "prod":
         "idAppRegistration": "576a8fd2-680e-46c2-bb9a-ca78e24a964c"
+        redirectUris:
+          - https://carabot.colruyt.int/
       "syst":
         "idAppRegistration": "31bfdd64-58f4-470e-ae00-303f91051e31"
+        redirectUris:
+          - https://syst-carabot.colruyt.int/
       "test":
         "idAppRegistration": "00c98dc5-a3c6-46fb-ab6d-e10c47f03f95"
         redirectUris:
-          - https://localhost:4300
+          - https://test-carabot.colruyt.int/
 
 "consumption":
   "apis":
