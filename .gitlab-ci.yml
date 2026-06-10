@@ -10,7 +10,7 @@ stages:
   - deploy-to-syst
 
 Build FE:
-  extends: .node-tasks
+ # extends: .node-tasks
   stage: build
   #needs: ["Install FE"]
   script:
