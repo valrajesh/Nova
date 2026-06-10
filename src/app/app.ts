@@ -29,16 +29,15 @@ export class App {
 
       const activeUser = this.authService.activeAccount();
       if(activeUser){
-        console.log(activeUser);
+        console.log('active user : '+activeUser);
        this.init();
       }
     });
 
   }
 
-
   init() {
-
+    console.log('inside init');
     this.chat.createConversation();
   }
 
