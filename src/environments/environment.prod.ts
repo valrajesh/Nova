@@ -11,6 +11,7 @@ const CARABOT_SVC_REST_PATH = `https://${URL_ENV}-carabot-svc${DOMAIN}/api/v1`;
 export const environment : EnvironmentType = {
   apiUrl: '/api',
   environment: 'dev',
+  caraBackendBasePath: CARABOT_SVC_REST_PATH,
   msalConfig: {
     client: {
       auth: {

@@ -10,6 +10,7 @@ export class ChatService {
   private readonly zone = inject(NgZone);
   private readonly http = inject(HttpClient);
   private readonly msalService = inject(MsalService);
+  private readonly basePath = environment.caraBackendBasePath;
 
   conversationId = signal<string | null>(null);
   isInitializing = signal(true);   // true while fetching conversation_id
@@ -82,13 +83,8 @@ export class ChatService {
   createConversation() {
     this.isInitializing.set(true);
     this.initError.set(null);
-    //remove the below two lines when backend is ready
-    //this.conversationId.set('550e8400-e29b-41d4-a716-446655440000');
-    //this.isInitializing.set(false);
-    console.log("inside convo");
 
-    //enable this when the backend is ready
-    this.http.post<ConversationSession>(`${environment.apiUrl}/v1/conversations`, {}).subscribe({
+    this.http.post<ConversationSession>(`${this.basePath}/conversations`, {}).subscribe({
       next: (data) => {
         this.conversationId.set(data.conversation_id);
         this.isInitializing.set(false);
@@ -105,7 +101,7 @@ export class ChatService {
   }
 
   sendMessage(prompt : MessageRequest) {
-    const url = `${environment.apiUrl}/v1/conversations/${this.conversationId()}/stream`;
+    const url = `${this.basePath}/conversations/${this.conversationId()}/stream`;
     this.addUserMessage(prompt.content);
     const botMsg = this.addBotPlaceholder();
     this.isStreaming.set(true);
