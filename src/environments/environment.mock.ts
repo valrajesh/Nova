@@ -1,5 +1,6 @@
 import { EnvironmentType } from "./environment.type";
 
+const CARABOT_SVC_REST_PATH = `https://test-carabot-svc.colruyt.int/api/v1`;
 
 export const environment: EnvironmentType = {
   apiUrl: '/api',

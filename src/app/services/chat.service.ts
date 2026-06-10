@@ -88,7 +88,7 @@ export class ChatService {
     console.log("inside convo");
 
     //enable this when the backend is ready
-    this.http.post<ConversationSession>(`${environment.apiUrl}/conversations`, {}).subscribe({
+    this.http.post<ConversationSession>(`${environment.apiUrl}/v1/conversations`, {}).subscribe({
       next: (data) => {
         this.conversationId.set(data.conversation_id);
         this.isInitializing.set(false);
@@ -105,7 +105,7 @@ export class ChatService {
   }
 
   sendMessage(prompt : MessageRequest) {
-    const url = `${environment.apiUrl}/conversations/${this.conversationId()}/stream`;
+    const url = `${environment.apiUrl}/v1/conversations/${this.conversationId()}/stream`;
     this.addUserMessage(prompt.content);
     const botMsg = this.addBotPlaceholder();
     this.isStreaming.set(true);
