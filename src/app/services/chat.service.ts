@@ -83,7 +83,7 @@ export class ChatService {
   createConversation() {
     this.isInitializing.set(true);
     this.initError.set(null);
-
+     console.log("basepath: "+this.basePath);
     this.http.post<ConversationSession>(`${this.basePath}/conversations`, {}).subscribe({
       next: (data) => {
         this.conversationId.set(data.conversation_id);

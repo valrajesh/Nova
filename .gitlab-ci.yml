@@ -9,62 +9,10 @@ stages:
   - deploy-to-test
   - deploy-to-syst
 
-include:
-  - component: $CI_SERVER_FQDN/BPSSDPOS/cicd/gitlab-catalog-components/common-utilities/conjur-secret-retrieval@1.0.0
-    inputs:
-      environment: prod
-      conjur_secrets: |
-        APIM_ENTRA_CLIENT_SECRET=vault/Conjur_LOB/SEC_AGMAILING/efcb0a30-a119-472e-b917-fd6017913e0e_092e9c81/password
-
-  - component: $CI_SERVER_FQDN/ApplicationIntegration/catalogcomponents/apimcicid/apim-application-buildndeploy@1.0.0
-    inputs:
-      # Entra credentials
-      apim_entra_client_id: "efcb0a30-a119-472e-b917-fd6017913e0e"
-      apim_entra_client_secret: $APIM_ENTRA_CLIENT_SECRET
-      env: "test"
-      enable_syst_deploy: "true"
-      conjur_job_name: "Secret retrieval from Conjur"
-      application_path: "/entra/"
-      application_name: "carabot-ui"
-
-cache:
-  key:
-    files:
-      - $CI_PROJECT_DIR/package-lock.json
-  paths:
-    - .npm/
-.node-tasks:
-  image:
-    name: artifactory.colruyt.int/bps/node22:latest
-  before_script:
-    - cd $CI_PROJECT_DIR
-    - npm ci --cache .npm/ --no-fund --no-audit --prefer-offline --loglevel=error
-
-Install FE:
-  extends: .node-tasks
-  stage: install
-  cache:
-    - key: ${CI_JOB_NAME}
-      paths:
-        - .npm/
-      when: on_success
-      policy: pull-push
-  script:
-    - echo "Install FE..."
-    - echo $CI_PROJECT_DIR
-    - cd $CI_PROJECT_DIR
-    - npm ci --cache .npm/ --no-fund --no-audit --prefer-offline --loglevel=error
-  retry:
-    max: 2
-    when: runner_system_failure
-  artifacts:
-    paths:
-      - node_modules
-
 Build FE:
   extends: .node-tasks
   stage: build
-  needs: ["Install FE"]
+  #needs: ["Install FE"]
   script:
     - npm run build:prod
   artifacts:
