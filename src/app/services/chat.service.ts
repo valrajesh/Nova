@@ -97,7 +97,7 @@ export class ChatService {
 
   }
   postFeedback(feedback : FeedbackRequest): Observable<any>{
-    return this.http.post(`${environment.apiUrl}/conversations/{conversationId}/feedback`, feedback);
+    return this.http.post(`${this.basePath}/conversations/${this.conversationId()}/feedback`, feedback);
   }
 
   sendMessage(prompt : MessageRequest) {
