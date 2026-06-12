@@ -197,7 +197,7 @@ export class ChatService {
         }
         break;
 
-      case 'sql':
+      case 'query':
         if (data.query !== undefined) {
           this.addQuery(data.query);
         }
