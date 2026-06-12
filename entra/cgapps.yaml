@@ -24,6 +24,7 @@
         "idAppRegistration": "00c98dc5-a3c6-46fb-ab6d-e10c47f03f95"
         redirectUris:
           - https://test-carabot.colruyt.int/
+          - https://localhost:4300/
 
 "consumption":
   "apis":
