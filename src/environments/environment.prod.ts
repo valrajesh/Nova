@@ -21,8 +21,8 @@ export const environment : EnvironmentType = {
     },
     interceptor: {
       protectedResourceMap: {
-        '/api/*': [
-          'api://00c98dc5-a3c6-46fb-ab6d-e10c47f03f95/default',
+        [`${CARABOT_SVC_REST_PATH}/*`]: [
+          `api://${clientId}/default`,
           'offline_access', // include if you need refresh token scope
         ],
       },
