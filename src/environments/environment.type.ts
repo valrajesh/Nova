@@ -6,5 +6,6 @@ export interface EnvironmentType {
   environment: string;
   caraBackendBasePath?: string;
   caraNgBasePath?: string;
+  clientId: string;
 }
 

@@ -1,4 +1,4 @@
-FROM artifactory.colruyt.int/bps/nginx:latest
+FROM artifactory.colruyt.int/bps/nginx:2026-06-10
 
 COPY nginx.conf /etc/nginx/templates/default.conf.template
 

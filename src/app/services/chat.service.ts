@@ -1,5 +1,5 @@
 import { Injectable, signal, inject, NgZone } from '@angular/core';
-import {ChatMessage, ConversationSession, FeedbackRequest, MessageRequest, SqlQuery, SqlResult} from '../models/chat.models';
+import {ChatMessage, ConversationSession, FeedbackRequest, MessageContents, MessageRequest, SqlQuery, SqlResult} from '../models/chat.models';
 import {environment} from '../../environments/environment';
 import {HttpClient} from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -18,9 +18,9 @@ export class ChatService {
 
   messages = signal<ChatMessage[]>([
     {
-      id: '1',
-      role: 'bot',
-      content: 'Hello! I\'m **C.A.R.A** — your Conversational Analytics & Reporting Assistant. Ask me anything about your data and I\'ll generate insights along with the SQL queries used.',
+      id: MessageContents.DEFAULT,
+      role: MessageContents.BOT,
+      content: MessageContents.DEFAULT_CONTENT,
       timestamp: new Date(),
       isStreaming: false
     }
@@ -34,7 +34,7 @@ export class ChatService {
   addUserMessage(content: string): ChatMessage {
     const msg: ChatMessage = {
       id: Date.now().toString(),
-      role: 'user',
+      role: MessageContents.USER,
       content,
       timestamp: new Date(),
       isStreaming: false
@@ -107,7 +107,7 @@ export class ChatService {
     this.isStreaming.set(true);
 
     const tokenResponse = this.msalService.acquireTokenSilent({
-      scopes: ['api://00c98dc5-a3c6-46fb-ab6d-e10c47f03f95/default']
+      scopes: [`api://${environment.clientId}/default`]
     });
 
     tokenResponse.subscribe(token => {

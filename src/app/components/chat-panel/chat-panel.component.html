@@ -38,7 +38,7 @@
             </div>
 
             <!-- Thumbs — only shown after streaming is done -->
-            @if (!msg.isStreaming && msg.content !== '') {
+            @if (!msg.isStreaming && msg.content !== '' && msg.id !== '1') {
               <div class="feedback-row">
                 <span class="chat-msg-time">{{ formatTime(msg.timestamp) }}</span>
                 <div class="thumb-btns">

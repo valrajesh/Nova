@@ -5,6 +5,7 @@ const CARABOT_SVC_REST_PATH = `https://test-carabot-svc.colruyt.int/api/v1`;
 export const environment: EnvironmentType = {
   apiUrl: '/api',
   environment:'dev',
+  clientId: '00c98dc5-a3c6-46fb-ab6d-e10c47f03f95',
   msalConfig: {
     client: {
       auth: {

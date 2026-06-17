@@ -48,3 +48,10 @@ export enum FeedbackType{
    THUMBS_UP = 'thumbs_up',
    THUMBS_DOWN = 'thumbs_down'
 }
+
+export enum MessageContents{
+  DEFAULT = 'default',
+  BOT = 'bot',
+  USER = 'user',
+  DEFAULT_CONTENT = 'Hello! I\'m **C.A.R.A** — Colruyt Analytics for Retail & Affinity. Ask me anything about your data and I\'ll generate insights along with the SQL queries used.',
+}
