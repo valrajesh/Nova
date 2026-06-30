@@ -1,2 +1,2 @@
 # Nova
-AI agent for ombuds/HR assistent
+AI agent for ombuds
