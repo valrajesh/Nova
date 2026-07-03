@@ -32,7 +32,7 @@
           },
           "configurations": {
             "mock": {
-              "outputPath": "dist/nova-ui/mock",
+              "outputPath": "dist/nova/prod",
               "fileReplacements": [
                 {
                   "replace": "src/app/services/chat.service.ts",
@@ -65,7 +65,6 @@
                   "maximumError": "8kB"
                 }
               ],
-              "outputPath": "dist/nova-ui/prod",
               "outputHashing": "all",
               "fileReplacements": [
                 {
