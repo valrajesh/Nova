@@ -18,6 +18,7 @@
           "builder": "@angular/build:application",
           "options": {
             "browser": "src/main.ts",
+            "outputPath": "dist/carabot-ui/mock",
             "tsConfig": "tsconfig.app.json",
             "assets": [
               {
@@ -31,6 +32,7 @@
           },
           "configurations": {
             "mock": {
+              "outputPath": "dist/nova-ui/mock",
               "fileReplacements": [
                 {
                   "replace": "src/app/services/chat.service.ts",
@@ -63,6 +65,7 @@
                   "maximumError": "8kB"
                 }
               ],
+              "outputPath": "dist/nova-ui/prod",
               "outputHashing": "all",
               "fileReplacements": [
                 {
@@ -82,11 +85,7 @@
         "serve": {
           "builder": "@angular/build:dev-server",
           "options": {
-            "proxyConfig": "proxy.conf.json",
-            "ssl": true,
-            "sslCert": "localhost.pem",
-            "sslKey": "localhost-key.pem",
-            "port": 4300
+            "proxyConfig": "proxy.conf.json"
           },
 
           "configurations": {
@@ -98,6 +97,7 @@
             },
             "mock": {
               "buildTarget": "carabot-ui:build:mock"
+
             },
             "dev": {
               "buildTarget": "carabot-ui:build:dev"

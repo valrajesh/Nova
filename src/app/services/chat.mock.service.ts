@@ -17,7 +17,7 @@ export class ChatService {
     {
       id: '1',
       role: 'bot',
-      content: 'Hello! I\'m **C.A.R.A** — your Conversational Analytics & Reporting Assistant. Ask me anything about your data and I\'ll generate insights along with the SQL queries used.',
+      content: 'Hello! I\'m **N.O.V.A** — Your Next-gen Ombuds Virtual Assistant. Ask me anything about your data and I\'ll generate insights along with the solutions used.',
       timestamp: new Date(),
       isStreaming: false
     }

@@ -9,15 +9,13 @@ import {MsalAuthService} from '@colruytgroup/msal-angular';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, SqlPanelComponent, ChatPanelComponent, DividerComponent],
+  imports: [CommonModule, ChatPanelComponent, DividerComponent],
   encapsulation: ViewEncapsulation.None,
   templateUrl: `./app.html`,
   styleUrls: ['./app.css'],
 })
 export class App {
   @ViewChild('container') containerRef!: ElementRef<HTMLDivElement>;
-  private readonly authService = inject(MsalAuthService);
-  private readonly destroyRef = inject(DestroyRef);
 
   chat = inject(ChatService);
   leftWidth = signal(420);
@@ -25,20 +23,13 @@ export class App {
   private lastWidth = 420;
 
   constructor() {
-    effect(() => {
-
-      const activeUser = this.authService.activeAccount();
-      if(activeUser){
-        console.log('active user : '+activeUser);
-       this.init();
-      }
-    });
-
+        this.init();
   }
 
   init() {
     console.log('inside init');
     this.chat.createConversation();
+
   }
 
   onDrag(clientX: number) {

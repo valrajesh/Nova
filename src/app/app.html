@@ -18,11 +18,6 @@
 
   <!-- Main layout — shown once conversation_id is ready -->
   @if (!chat.isInitializing() && !chat.initError()) {
-    <div class="panel left-panel"
-         [style.width]="isPanelCollapsed() ? '44px' : leftWidth() + 'px'"
-         [style.min-width]="isPanelCollapsed() ? '44px' : '240px'">
-      <app-sql-panel (panelCollapsed)="onPanelCollapsed($event)" />
-    </div>
 
     @if (!isPanelCollapsed()) {
       <app-divider (drag)="onDrag($event)" />
